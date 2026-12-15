@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme {
+  --color-abyss: #090d10;
+  --color-charcoal: #141b20;
+  --color-magenta: #d52f91;
+  --color-lime: #a9d84e;
+  --color-cyan: #48cdd2;
+  --color-pearl: #f3f5f3;
+
+  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg-abyss: #090d10;
+  --bg-charcoal: #141b20;
+  --accent-magenta: #d52f91;
+  --accent-lime: #a9d84e;
+  --accent-cyan: #48cdd2;
+  --text-pearl: #f3f5f3;
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: var(--bg-abyss);
+  color: var(--text-pearl);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background-color: rgba(213, 47, 145, 0.35);
+  color: #f3f5f3;
+}
+
+/* Custom subtle editorial glass & hairline surfaces */
+.surface-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(20, 27, 32, 0.72) 0%,
+    rgba(9, 13, 16, 0.86) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(243, 245, 243, 0.1);
+}
+
+.surface-panel {
+  background-color: rgba(20, 27, 32, 0.62);
+  border: 1px solid rgba(243, 245, 243, 0.09);
+}
+
+/* Animated aquatic caustic sheen used subtly on hover */
+@keyframes caustic-drift {
+  0% {
+    background-position: 28% 18%;
+    opacity: 0.25;
+  }
+  50% {
+    background-position: 48% 36%;
+    opacity: 0.44;
+  }
+  100% {
+    background-position: 28% 18%;
+    opacity: 0.25;
+  }
+}
+
+.caustic-sheen {
+  background: radial-gradient(
+    55% 48% at 40% 30%,
+    rgba(72, 205, 210, 0.24) 0%,
+    rgba(213, 47, 145, 0.08) 52%,
+    transparent 100%
+  );
+  background-size: 135% 135%;
+  animation: caustic-drift 9s ease-in-out infinite;
+}
+
+/* Subtle water-line divider */
+.aquatic-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(72, 205, 210, 0.35) 25%,
+    rgba(213, 47, 145, 0.35) 65%,
+    transparent 100%
+  );
+}
+
+/* Hide scrollbars on horizontal showcase strips while keeping accessibility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .caustic-sheen {
+    animation: none;
+  }
+}
