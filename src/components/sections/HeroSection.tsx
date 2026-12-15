@@ -119,17 +119,17 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Framed dark-water live fish window on desktop */}
+          {/* Framed dark-water live fish window (visible on mobile and desktop) */}
           <div
             data-hero-stagger
-            className="hidden lg:col-span-4 lg:flex lg:justify-end"
+            className="flex justify-center pt-2 lg:col-span-4 lg:justify-end lg:pt-0"
           >
-            <div className="surface-glass w-full max-w-[300px] overflow-hidden rounded-2xl p-2.5 shadow-2xl">
+            <div className="surface-glass w-full max-w-[260px] overflow-hidden rounded-2xl p-2.5 shadow-2xl sm:max-w-[300px]">
               <SmartVideo
                 media={HERO_MEDIA.diveLoop}
                 mode="ambient"
-                sizes="300px"
-                className="aspect-[9/12] rounded-xl"
+                sizes="(max-width: 1024px) 260px, 300px"
+                className="aspect-[9/11] rounded-xl lg:aspect-[9/12]"
               />
               <div className="flex items-center justify-between px-2 pt-3 pb-1 font-mono text-[10px] tracking-[0.16em] text-[#9AA8A5] uppercase">
                 <span>Midhula Farm Hut</span>

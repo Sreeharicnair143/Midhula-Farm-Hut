@@ -129,16 +129,22 @@ export function SmartVideo({
       />
 
       {showVideoElement && media.videoSrc && (
-        <video
+          <video
           ref={videoRef}
           src={media.videoSrc}
           poster={media.posterSrc ?? media.imageSrc}
+          autoPlay
           muted={muted}
           playsInline
           loop
           disablePictureInPicture
-          preload={mode === "ambient" ? "metadata" : "none"}
-          onCanPlay={() => setVideoReady(true)}
+          preload={mode === "hover" ? "none" : "auto"}
+          onCanPlay={() => {
+            setVideoReady(true);
+            if (shouldPlayControlled || shouldPlayHover || mode === "ambient") {
+              void videoRef.current?.play().catch(() => {});
+            }
+          }}
           style={{ objectPosition: media.objectPosition ?? "50% 50%" }}
           className={cn(
             "absolute inset-0 h-full w-full object-cover transition-opacity duration-500",
