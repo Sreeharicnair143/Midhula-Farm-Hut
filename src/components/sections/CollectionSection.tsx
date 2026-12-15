@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { ArrowUpRight, MessageCircle, Play } from "lucide-react";
+import { ArrowUpRight, MessageCircle } from "lucide-react";
 import { COLLECTION_CATEGORIES } from "@/data/collections";
 import { SmartVideo } from "@/components/media/SmartVideo";
 
@@ -25,9 +25,6 @@ const ACCENT_TEXT: Record<string, string> = {
 export function CollectionSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [isDesktop, setIsDesktop] = useState(false);
-  const [activeMobileId, setActiveMobileId] = useState<string | null>(
-    COLLECTION_CATEGORIES[0]?.id ?? null
-  );
 
   useEffect(() => {
     const mqDesktop = window.matchMedia("(min-width: 768px)");
@@ -36,37 +33,6 @@ export function CollectionSection() {
     mqDesktop.addEventListener("change", onDesktop);
     return () => mqDesktop.removeEventListener("change", onDesktop);
   }, []);
-
-  // On mobile (< 768px), auto-play whichever single collection card is centered in the viewport
-  useEffect(() => {
-    if (isDesktop) return;
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const cards = Array.from(
-      section.querySelectorAll<HTMLElement>("[data-collection-id]")
-    );
-    if (!cards.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]) {
-          const id = visible[0].target.getAttribute("data-collection-id");
-          if (id) setActiveMobileId(id);
-        }
-      },
-      {
-        rootMargin: "-15% 0px -15% 0px",
-        threshold: [0.35, 0.65],
-      }
-    );
-
-    cards.forEach((c) => observer.observe(c));
-    return () => observer.disconnect();
-  }, [isDesktop]);
 
   useGSAP(
     () => {
@@ -118,8 +84,8 @@ export function CollectionSection() {
           <div className="lg:col-span-5">
             <p className="text-sm leading-relaxed text-[#9AA8A5] sm:text-base">
               Real specimens documented across Midhula Farm Hut reels. Hover on
-              desktop—or scroll and tap on mobile—for live movement, and enquire
-              directly on WhatsApp for current farm availability.
+              desktop or scroll on mobile to watch live aquatic movement, and
+              enquire directly on WhatsApp for current availability.
             </p>
           </div>
         </div>
@@ -147,31 +113,19 @@ export function CollectionSection() {
                 ? "aspect-[16/10]"
                 : "aspect-[4/3.3]";
 
-            const isMobilePlaying = !isDesktop && activeMobileId === category.id;
-
             return (
               <article
                 key={category.id}
                 data-collection-panel
-                data-collection-id={category.id}
                 className={`group surface-panel relative flex flex-col justify-between overflow-hidden rounded-2xl transition-colors duration-500 ${
                   ACCENT_RING[category.accent]
                 } ${spanClasses}`}
               >
-                <div
-                  onClick={() => {
-                    if (!isDesktop) {
-                      setActiveMobileId((prev) =>
-                        prev === category.id ? null : category.id
-                      );
-                    }
-                  }}
-                  className="relative overflow-hidden"
-                >
+                <div className="relative overflow-hidden">
+                  {/* Desktop plays on hover; Mobile auto-plays smoothly whenever card is in viewport */}
                   <SmartVideo
                     media={category.media}
-                    mode={isDesktop ? "hover" : "controlled"}
-                    isActive={isMobilePlaying}
+                    mode={isDesktop ? "hover" : "ambient"}
                     sizes="(max-width: 768px) 100vw, 58vw"
                     className={aspectClasses}
                     mediaClassName="group-hover:scale-[1.04]"
@@ -179,27 +133,8 @@ export function CollectionSection() {
 
                   <div
                     aria-hidden="true"
-                    className={`caustic-sheen pointer-events-none absolute inset-0 transition-opacity duration-500 ${
-                      isMobilePlaying
-                        ? "opacity-65"
-                        : "opacity-0 group-hover:opacity-75"
-                    }`}
+                    className="caustic-sheen pointer-events-none absolute inset-0 opacity-45 transition-opacity duration-500 md:opacity-0 md:group-hover:opacity-75"
                   />
-
-                  {/* Mobile live status / tap cue */}
-                  <div className="pointer-events-none absolute top-3.5 right-3.5 z-10 flex items-center gap-1.5 rounded-full border border-[#F3F5F3]/18 bg-[#090D10]/72 px-2.5 py-1 font-mono text-[10px] tracking-[0.16em] text-[#F3F5F3]/90 uppercase backdrop-blur-sm md:hidden">
-                    {isMobilePlaying ? (
-                      <>
-                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#A9D84E]" />
-                        <span>Live</span>
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-2.5 w-2.5 fill-current text-[#48CDD2]" />
-                        <span>Tap</span>
-                      </>
-                    )}
-                  </div>
 
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#141B20] via-[#141B20]/45 to-transparent" />
                 </div>

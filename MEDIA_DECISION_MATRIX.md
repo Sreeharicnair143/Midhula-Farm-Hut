@@ -11,12 +11,12 @@ All 29 Reels (`720×1280` vertical H.264) were inventoried and visually inspecte
 ## 2. Editorial Collection Panels (`public/images/collections/` + Desktop Hover `public/videos/previews/`)
 | Category | Primary Still (`.webp`) | Source Reel | Desktop Hover Clip (`.mp4`, `preload="none"`) | Reasoning |
 |---|---|---|---|---|
-| **Guppies** | `guppies.webp` (`34.5 KB`) | `Dewd87uRrWd` (`HB RED`) | `guppies-preview.mp4` (`0.18 MB`, `DgNeOFfxxwl` Red Head Santa) | Sharpest single-specimen side profile against soft green bokeh. |
+| **Guppies** | `guppies.webp` (`34.5 KB`) | `Dewd87uRrWd` (`HB RED`) | `guppies-preview.mp4` (`0.12 MB`, `Dewd87uRrWd` HB Red) | Sharpest single-specimen side profile seamlessly coming alive on hover/scroll. |
 | **Platies** | `platies.webp` (`46.3 KB`) | `DgVKlN5Rq6l` (`Calico platy`) | `platies-preview.mp4` (`0.42 MB`, `DgVKlN5Rq6l`) | Crisp underwater macro with vivid orange/black calico markings. |
-| **Ornamental Fish** | `ornamental-fish.webp` (`69.1 KB`) | `DgxWx7pRO2w` (`#vailtailzebra`) | `ornamental-fish-preview.mp4` (`0.25 MB`, `DgkjRFkRvFq` Blue Acara) | High-contrast dark slate water showing neon yellow & violet veiltail zebras. |
+| **Ornamental Fish** | `ornamental-fish.webp` (`69.1 KB`) | `DgxWx7pRO2w` (`#vailtailzebra`) | `ornamental-fish-preview.mp4` (`0.49 MB`, `DgxWx7pRO2w` Veiltail Zebra) | High-contrast dark slate water showing neon yellow & violet veiltail zebras. |
 | **Crayfish** | `crayfish.webp` (`66.5 KB`) | `DgAtEsqR7XL` (`Electric blue Crayfish`) | `crayfish-preview.mp4` (`0.60 MB`, `DgAtEsqR7XL`) | Clean underwater cobalt-blue crayfish showcase on dark tray. |
 | **Freshwater Shrimp** | `freshwater-shrimp.webp` (`82.3 KB`) | `De66yU9xdvf` (`Bloody Mary Shrimps`) | `freshwater-shrimp-preview.mp4` (`0.64 MB`, `De66yU9xdvf`) | Saturated ruby-red colony clearly visible in shallow water. |
-| **Feeding & Tank Care** | `aquarium-care.webp` (`32.2 KB`) | `DffOKLYRvul` (Care capsule Reel) | `aquarium-care-preview.mp4` (`0.90 MB`, `DgfY3-mxufM` Feeding Time) | Authentic farm care & feeding moment with fry beside breeding pipe. |
+| **Feeding & Tank Care** | `aquarium-care.webp` (`32.2 KB`) | `DffOKLYRvul` (Care capsule Reel) | `aquarium-care-preview.mp4` (`0.32 MB`, `DffOKLYRvul` Polar White & fry) | Authentic farm care & fry moment beside breeding pipe. |
 
 ## 3. Inside the Farm & From Farm to Home (`public/videos/farm/` & `public/images/farm/`)
 | Slot | Source Reel | Format & Size | Reasoning |
@@ -40,5 +40,5 @@ All 29 Reels (`720×1280` vertical H.264) were inventoried and visually inspecte
 
 ## 5. Payload Summary
 - **Total Still Images (`21` `.webp` assets):** `~1.20 MB` total
-- **Total Compressed Video Clips (`18` `.mp4` loops, lazy-loaded except hero):** `10.93 MB` total (`2.73 MB` in `hero/`, `0.86 MB` in `farm/`, `2.99 MB` in `previews/`, `4.35 MB` in `reels/`)
+- **Total Compressed Video Clips (`18` `.mp4` loops, lazy-loaded on desktop / viewport-auto on mobile):** `10.53 MB` total (`2.73 MB` in `hero/`, `0.86 MB` in `farm/`, `2.59 MB` in `previews/`, `4.35 MB` in `reels/`)
 - **Exclusion:** Raw `midhula_farm_hut_posts/` archive excluded from Vercel deployment via `.vercelignore`.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -20,7 +20,17 @@ export function JourneySection() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinStageRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const mobileBarRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   useGSAP(
     () => {
@@ -32,133 +42,116 @@ export function JourneySection() {
 
       const mm = gsap.matchMedia();
 
-      // Desktop (>= 768px) with motion enabled: pinned ScrollTrigger dive synced to 3D camera
-      mm.add(
-        "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
-        () => {
-          const chapterEls = gsap.utils.toArray<HTMLElement>(
-            "[data-dive-chapter]",
-            stageEl
-          );
-          const visualEls = gsap.utils.toArray<HTMLElement>(
-            "[data-dive-visual]",
-            stageEl
-          );
+      // Unified pinned ScrollTrigger dive across both desktop and mobile
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const chapterEls = gsap.utils.toArray<HTMLElement>(
+          "[data-dive-chapter]",
+          stageEl
+        );
+        const visualEls = gsap.utils.toArray<HTMLElement>(
+          "[data-dive-visual]",
+          stageEl
+        );
 
-          chapterEls.forEach((el, idx) => {
-            gsap.set(el, { autoAlpha: idx === 0 ? 1 : 0, y: idx === 0 ? 0 : 28 });
+        chapterEls.forEach((el, idx) => {
+          gsap.set(el, { autoAlpha: idx === 0 ? 1 : 0, y: idx === 0 ? 0 : 24 });
+        });
+        visualEls.forEach((el, idx) => {
+          gsap.set(el, {
+            autoAlpha: idx === 0 ? 1 : 0,
+            scale: idx === 0 ? 1 : 1.05,
           });
-          visualEls.forEach((el, idx) => {
-            gsap.set(el, {
-              autoAlpha: idx === 0 ? 1 : 0,
-              scale: idx === 0 ? 1 : 1.06,
-            });
-          });
+        });
 
-          let currentChapter = 0;
+        let currentChapter = 0;
 
-          const trigger = ScrollTrigger.create({
-            trigger: sectionEl,
-            start: "top top",
-            end: "+=200%",
-            pin: stageEl,
-            scrub: 0.75,
-            anticipatePin: 1,
-            onUpdate: (self) => {
-              const p = self.progress;
-              aquaticScrollState.diveProgress = p;
+        const trigger = ScrollTrigger.create({
+          trigger: sectionEl,
+          start: "top top",
+          end: "+=190%",
+          pin: stageEl,
+          scrub: 0.7,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            const p = self.progress;
+            aquaticScrollState.diveProgress = p;
 
-              if (progressBarRef.current) {
-                progressBarRef.current.style.transform = `scaleY(${Math.max(
-                  0.06,
-                  p
-                )})`;
+            if (progressBarRef.current) {
+              progressBarRef.current.style.transform = `scaleY(${Math.max(
+                0.06,
+                p
+              )})`;
+            }
+            if (mobileBarRef.current) {
+              mobileBarRef.current.style.transform = `scaleX(${Math.max(
+                0.06,
+                p
+              )})`;
+            }
+
+            const nextChapter = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+            if (nextChapter !== currentChapter) {
+              const prevText = chapterEls[currentChapter];
+              const nextText = chapterEls[nextChapter];
+              const prevVisual = visualEls[currentChapter];
+              const nextVisual = visualEls[nextChapter];
+
+              if (prevText) {
+                gsap.to(prevText, {
+                  autoAlpha: 0,
+                  y: -18,
+                  duration: 0.35,
+                  ease: "power2.out",
+                  overwrite: "auto",
+                });
               }
-
-              const nextChapter = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
-              if (nextChapter !== currentChapter) {
-                const prevText = chapterEls[currentChapter];
-                const nextText = chapterEls[nextChapter];
-                const prevVisual = visualEls[currentChapter];
-                const nextVisual = visualEls[nextChapter];
-
-                if (prevText) {
-                  gsap.to(prevText, {
-                    autoAlpha: 0,
-                    y: -22,
-                    duration: 0.38,
-                    ease: "power2.out",
-                    overwrite: "auto",
-                  });
-                }
-                if (nextText) {
-                  gsap.fromTo(
-                    nextText,
-                    { autoAlpha: 0, y: 26 },
-                    {
-                      autoAlpha: 1,
-                      y: 0,
-                      duration: 0.48,
-                      ease: "power3.out",
-                      overwrite: "auto",
-                    }
-                  );
-                }
-                if (prevVisual) {
-                  gsap.to(prevVisual, {
-                    autoAlpha: 0,
-                    scale: 0.96,
+              if (nextText) {
+                gsap.fromTo(
+                  nextText,
+                  { autoAlpha: 0, y: 22 },
+                  {
+                    autoAlpha: 1,
+                    y: 0,
                     duration: 0.45,
-                    ease: "power2.out",
+                    ease: "power3.out",
                     overwrite: "auto",
-                  });
-                }
-                if (nextVisual) {
-                  gsap.fromTo(
-                    nextVisual,
-                    { autoAlpha: 0, scale: 1.06 },
-                    {
-                      autoAlpha: 1,
-                      scale: 1,
-                      duration: 0.55,
-                      ease: "power3.out",
-                      overwrite: "auto",
-                    }
-                  );
-                }
-
-                currentChapter = nextChapter;
-                aquaticScrollState.activeChapter = nextChapter;
-                setActiveIndex(nextChapter);
+                  }
+                );
               }
-            },
-          });
+              if (prevVisual) {
+                gsap.to(prevVisual, {
+                  autoAlpha: 0,
+                  scale: 0.96,
+                  duration: 0.4,
+                  ease: "power2.out",
+                  overwrite: "auto",
+                });
+              }
+              if (nextVisual) {
+                gsap.fromTo(
+                  nextVisual,
+                  { autoAlpha: 0, scale: 1.05 },
+                  {
+                    autoAlpha: 1,
+                    scale: 1,
+                    duration: 0.5,
+                    ease: "power3.out",
+                    overwrite: "auto",
+                  }
+                );
+              }
 
-          return () => {
-            trigger.kill();
-          };
-        }
-      );
+              currentChapter = nextChapter;
+              aquaticScrollState.activeChapter = nextChapter;
+              setActiveIndex(nextChapter);
+            }
+          },
+        });
 
-      // Mobile (< 768px): clean native scroll reveal cards (zero sticky jitter in Instagram WebView)
-      mm.add(
-        "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
-        () => {
-          gsap.from("[data-mobile-chapter]", {
-            y: 26,
-            opacity: 0,
-            duration: 0.7,
-            stagger: 0.12,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: sectionEl,
-              start: "top 82%",
-              once: true,
-            },
-          });
-        }
-      );
+        return () => {
+          trigger.kill();
+        };
+      });
 
       return () => mm.revert();
     },
@@ -174,26 +167,25 @@ export function JourneySection() {
       aria-label="Scroll-driven freshwater journey"
       className="relative z-10"
     >
-      {/* Desktop Pinned Dive Stage */}
       <div
         ref={pinStageRef}
-        className="relative hidden min-h-[100svh] w-full flex-col justify-between px-8 py-24 md:flex lg:px-12"
+        className="relative flex min-h-[100svh] w-full flex-col justify-between px-5 pt-20 pb-8 sm:px-8 sm:py-24 lg:px-12"
       >
-        <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between gap-4">
           {/* Top Telemetry Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F3F5F3]/10 pb-5">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F3F5F3]/10 pb-4">
+            <div className="flex items-center gap-2.5">
               <span className="h-2 w-2 rounded-full bg-[#48CDD2]" />
-              <span className="font-mono text-xs tracking-[0.22em] text-[#F3F5F3]/80 uppercase">
-                Freshwater Descent · Chapter {activeChapter.index} / 03
+              <span className="font-mono text-[11px] tracking-[0.2em] text-[#F3F5F3]/80 uppercase sm:text-xs">
+                Freshwater Descent · {activeChapter.index} / 03
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               {DIVE_CHAPTERS.map((chap, idx) => (
                 <span
                   key={chap.index}
-                  className={`rounded-full border px-3 py-1 font-mono text-[10px] tracking-[0.18em] uppercase transition-all duration-300 ${
+                  className={`rounded-full border px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] uppercase transition-all duration-300 sm:px-3 sm:text-[10px] ${
                     idx === activeIndex
                       ? ACCENT_CLASSES[chap.accent]
                       : "border-[#F3F5F3]/12 text-[#F3F5F3]/45"
@@ -205,32 +197,48 @@ export function JourneySection() {
             </div>
           </div>
 
-          {/* Center Crossfading Copy + Layered Real Visual + Depth Gauge */}
-          <div className="relative my-auto grid items-center gap-8 py-8 lg:grid-cols-12">
-            <div className="relative min-h-[290px] lg:col-span-6">
+          {/* Center Crossfading Copy + Real Visual Plate + Depth Gauge */}
+          <div
+            className={
+              reducedMotion
+                ? "grid gap-8 py-6"
+                : "relative my-auto grid items-center gap-6 py-2 md:grid-cols-12 md:gap-8 md:py-6"
+            }
+          >
+            <div
+              className={
+                reducedMotion
+                  ? "space-y-6"
+                  : "relative min-h-[205px] sm:min-h-[240px] md:col-span-6 md:min-h-[290px]"
+              }
+            >
               {DIVE_CHAPTERS.map((chapter) => (
                 <article
                   key={chapter.index}
                   data-dive-chapter
-                  className="absolute inset-0 flex flex-col justify-center"
+                  className={
+                    reducedMotion
+                      ? "surface-panel rounded-2xl p-5"
+                      : "absolute inset-0 flex flex-col justify-center"
+                  }
                 >
                   <span
-                    className={`inline-flex w-fit items-center rounded-full border px-3.5 py-1 font-mono text-[11px] tracking-[0.2em] uppercase ${
+                    className={`inline-flex w-fit items-center rounded-full border px-3 py-1 font-mono text-[10px] tracking-[0.2em] uppercase sm:px-3.5 sm:text-[11px] ${
                       ACCENT_CLASSES[chapter.accent]
                     }`}
                   >
                     {chapter.depthLabel}
                   </span>
 
-                  <h2 className="mt-5 font-display text-5xl font-bold tracking-[-0.03em] text-[#F3F5F3] uppercase lg:text-6xl">
+                  <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em] text-[#F3F5F3] uppercase sm:mt-4 sm:text-5xl lg:text-6xl">
                     {chapter.index} — {chapter.title}
                   </h2>
 
-                  <p className="mt-3 font-display text-xl font-medium text-[#F3F5F3]/88">
+                  <p className="mt-2 font-display text-base font-medium text-[#F3F5F3]/88 sm:mt-3 sm:text-xl">
                     {chapter.subtitle}
                   </p>
 
-                  <p className="mt-4 max-w-xl text-base leading-relaxed text-[#9AA8A5]">
+                  <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#9AA8A5] sm:mt-3.5 sm:text-base">
                     {chapter.description}
                   </p>
                 </article>
@@ -238,35 +246,38 @@ export function JourneySection() {
             </div>
 
             {/* Real Midhula Farm Hut visual plate shifting with depth */}
-            <div className="relative mx-auto aspect-[4/5] w-full max-w-[340px] lg:col-span-4">
-              {DIVE_CHAPTERS.map((chapter) => (
-                <div
-                  key={chapter.index}
-                  data-dive-visual
-                  className="surface-glass absolute inset-0 overflow-hidden rounded-2xl p-2 shadow-2xl"
-                >
-                  <div className="relative h-full w-full overflow-hidden rounded-xl">
-                    <Image
-                      src={chapter.media.imageSrc}
-                      alt={chapter.media.alt}
-                      fill
-                      sizes="340px"
-                      style={{
-                        objectPosition: chapter.media.objectPosition ?? "50% 50%",
-                      }}
-                      className="object-cover"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#090D10]/90 to-transparent" />
-                    <span className="absolute bottom-3 left-3 font-mono text-[10px] tracking-[0.18em] text-[#F3F5F3]/85 uppercase">
-                      {chapter.depthLabel}
-                    </span>
+            {!reducedMotion && (
+              <div className="relative mx-auto aspect-[16/11] w-full max-w-[330px] md:col-span-4 md:aspect-[4/5] md:max-w-[340px]">
+                {DIVE_CHAPTERS.map((chapter) => (
+                  <div
+                    key={chapter.index}
+                    data-dive-visual
+                    className="surface-glass absolute inset-0 overflow-hidden rounded-2xl p-2 shadow-2xl"
+                  >
+                    <div className="relative h-full w-full overflow-hidden rounded-xl">
+                      <Image
+                        src={chapter.media.imageSrc}
+                        alt={chapter.media.alt}
+                        fill
+                        sizes="(max-width: 768px) 330px, 340px"
+                        style={{
+                          objectPosition:
+                            chapter.media.objectPosition ?? "50% 50%",
+                        }}
+                        className="object-cover"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#090D10]/90 to-transparent" />
+                      <span className="absolute bottom-3 left-3 font-mono text-[10px] tracking-[0.18em] text-[#F3F5F3]/85 uppercase">
+                        {chapter.depthLabel}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
 
-            {/* Depth Progress Bar */}
-            <div className="hidden flex-col items-end justify-center lg:col-span-2 lg:flex">
+            {/* Desktop Vertical Depth Progress Bar */}
+            <div className="hidden flex-col items-end justify-center md:col-span-2 md:flex">
               <div className="surface-glass flex items-center gap-4 rounded-2xl px-4 py-5">
                 <div className="relative h-44 w-1 overflow-hidden rounded-full bg-[#F3F5F3]/12">
                   <div
@@ -296,71 +307,28 @@ export function JourneySection() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#F3F5F3]/10 pt-5 text-xs text-[#9AA8A5]">
-            <span className="font-mono tracking-[0.16em] uppercase">
-              Freshwater Surface → Ecosystem → Midhula Farm Hut
-            </span>
-            <a
-              href="#collection"
-              className="font-mono tracking-[0.16em] text-[#48CDD2] uppercase hover:underline"
-            >
-              Skip to Collection ↓
-            </a>
+          {/* Bottom Progress & Skip */}
+          <div className="space-y-3 border-t border-[#F3F5F3]/10 pt-4 text-xs text-[#9AA8A5]">
+            <div className="h-1 w-full overflow-hidden rounded-full bg-[#F3F5F3]/10 md:hidden">
+              <div
+                ref={mobileBarRef}
+                className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#48CDD2] via-[#A9D84E] to-[#D52F91]"
+                style={{ transform: "scaleX(0.08)" }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] tracking-[0.16em] uppercase sm:text-xs">
+                Surface → Midwater → Farm
+              </span>
+              <a
+                href="#collection"
+                className="font-mono text-[10px] tracking-[0.16em] text-[#48CDD2] uppercase hover:underline sm:text-xs"
+              >
+                Skip to Collection ↓
+              </a>
+            </div>
           </div>
-        </div>
-      </div>
-
-      {/* Mobile Native-Scroll Chapters (Butter-smooth inside Instagram WebView) */}
-      <div className="bg-[#090D10]/85 px-5 py-20 md:hidden">
-        <div className="mb-10">
-          <p className="font-mono text-xs tracking-[0.22em] text-[#48CDD2] uppercase">
-            Freshwater Descent
-          </p>
-          <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#F3F5F3] uppercase">
-            Beneath The Surface
-          </h2>
-        </div>
-
-        <div className="space-y-6">
-          {DIVE_CHAPTERS.map((chapter) => (
-            <article
-              key={chapter.index}
-              data-mobile-chapter
-              className="surface-panel overflow-hidden rounded-2xl"
-            >
-              <div className="relative aspect-[16/10] w-full">
-                <Image
-                  src={chapter.media.imageSrc}
-                  alt={chapter.media.alt}
-                  fill
-                  sizes="100vw"
-                  style={{
-                    objectPosition: chapter.media.objectPosition ?? "50% 50%",
-                  }}
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#141B20] via-transparent to-transparent" />
-                <span
-                  className={`absolute top-3 left-3 rounded-full border px-3 py-1 font-mono text-[10px] tracking-[0.18em] uppercase backdrop-blur-md ${
-                    ACCENT_CLASSES[chapter.accent]
-                  }`}
-                >
-                  {chapter.depthLabel}
-                </span>
-              </div>
-              <div className="p-5">
-                <h3 className="font-display text-2xl font-bold text-[#F3F5F3] uppercase">
-                  {chapter.index} — {chapter.title}
-                </h3>
-                <p className="mt-1 text-sm font-medium text-[#A9D84E]">
-                  {chapter.subtitle}
-                </p>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#9AA8A5]">
-                  {chapter.description}
-                </p>
-              </div>
-            </article>
-          ))}
         </div>
       </div>
     </section>

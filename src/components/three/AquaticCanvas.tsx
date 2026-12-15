@@ -53,28 +53,28 @@ function StaticCausticFallback() {
 }
 
 export function AquaticCanvas() {
-  const [supported, setSupported] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(false);
+  const [supported, setSupported] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [active, setActive] = useState(true);
 
   useEffect(() => {
     setSupported(detectWebGLSupport());
     const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const mqDesktop = window.matchMedia("(min-width: 768px)");
+    const mqMobile = window.matchMedia("(max-width: 767px)");
 
     setReducedMotion(mqMotion.matches);
-    setIsDesktop(mqDesktop.matches);
+    setIsMobile(mqMobile.matches);
 
     const handleMotionChange = (e: MediaQueryListEvent) =>
       setReducedMotion(e.matches);
-    const handleDesktopChange = (e: MediaQueryListEvent) =>
-      setIsDesktop(e.matches);
+    const handleMobileChange = (e: MediaQueryListEvent) =>
+      setIsMobile(e.matches);
 
     mqMotion.addEventListener("change", handleMotionChange);
-    mqDesktop.addEventListener("change", handleDesktopChange);
+    mqMobile.addEventListener("change", handleMobileChange);
 
-    // Pause / unmount 3D activity once scrolled past Section 2 (#journey)
+    // Pause 3D render loop once scrolled past Section 2 (#journey)
     const handleScroll = () => {
       const journeyEl = document.getElementById("journey");
       const cutoff = journeyEl
@@ -88,7 +88,6 @@ export function AquaticCanvas() {
     window.addEventListener("scroll", handleScroll, { passive: true });
 
     const handlePointerMove = (e: PointerEvent) => {
-      if (window.innerWidth < 768) return;
       aquaticScrollState.pointerX = (e.clientX / window.innerWidth) * 2 - 1;
       aquaticScrollState.pointerY = -((e.clientY / window.innerHeight) * 2 - 1);
     };
@@ -96,14 +95,13 @@ export function AquaticCanvas() {
 
     return () => {
       mqMotion.removeEventListener("change", handleMotionChange);
-      mqDesktop.removeEventListener("change", handleDesktopChange);
+      mqMobile.removeEventListener("change", handleMobileChange);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("pointermove", handlePointerMove);
     };
   }, []);
 
-  // Mobile (<768px), reduced-motion, or non-WebGL devices get the crisp, zero-overhead CSS caustic layer
-  if (!supported || !isDesktop || reducedMotion) {
+  if (!supported || reducedMotion) {
     return <StaticCausticFallback />;
   }
 
@@ -116,17 +114,22 @@ export function AquaticCanvas() {
         }`}
       >
         <Canvas
-          dpr={[1, 1.5]}
-          camera={{ position: [0, 1.45, 5.2], fov: 46, near: 0.1, far: 45 }}
+          dpr={[1, isMobile ? 1.25 : 1.5]}
+          camera={{
+            position: [0, 1.45, 5.2],
+            fov: isMobile ? 52 : 46,
+            near: 0.1,
+            far: 45,
+          }}
           frameloop={active ? "always" : "never"}
           gl={{
-            antialias: true,
+            antialias: !isMobile,
             alpha: true,
             powerPreference: "high-performance",
             toneMapping: THREE.ACESFilmicToneMapping,
           }}
         >
-          <AquaticScene />
+          <AquaticScene isMobile={isMobile} />
         </Canvas>
       </div>
     </WebGLErrorBoundary>

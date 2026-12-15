@@ -1,14 +1,55 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Instagram, Pause, Play, Users, Volume2, VolumeX } from "lucide-react";
 import { REELS_SHOWCASE } from "@/data/content";
 import { SITE_CONFIG } from "@/config/site";
 import { SmartVideo } from "@/components/media/SmartVideo";
 
 export function CommunitySection() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [activeReelId, setActiveReelId] = useState<string | null>(null);
   const [muted, setMuted] = useState(true);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mqDesktop = window.matchMedia("(min-width: 768px)");
+    setIsDesktop(mqDesktop.matches);
+    const onDesktop = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mqDesktop.addEventListener("change", onDesktop);
+    return () => mqDesktop.removeEventListener("change", onDesktop);
+  }, []);
+
+  // On mobile, auto-play the most centered visible Reel (strictly 1 Reel at a time)
+  useEffect(() => {
+    if (isDesktop) return;
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const cards = Array.from(
+      section.querySelectorAll<HTMLElement>("[data-reel-id]")
+    );
+    if (!cards.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) {
+          const id = visible[0].target.getAttribute("data-reel-id");
+          if (id) setActiveReelId(id);
+        }
+      },
+      {
+        rootMargin: "-15% 0px -15% 0px",
+        threshold: [0.35, 0.7],
+      }
+    );
+
+    cards.forEach((c) => observer.observe(c));
+    return () => observer.disconnect();
+  }, [isDesktop]);
 
   const handleToggleReel = (id: string) => {
     setActiveReelId((prev) => (prev === id ? null : id));
@@ -17,6 +58,7 @@ export function CommunitySection() {
   return (
     <section
       id="community"
+      ref={sectionRef}
       className="relative z-10 border-t border-[#F3F5F3]/8 bg-[#090D10] py-20 sm:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
@@ -60,13 +102,12 @@ export function CommunitySection() {
             return (
               <article
                 key={reel.id}
+                data-reel-id={reel.id}
                 onMouseEnter={() => {
-                  if (typeof window !== "undefined" && window.innerWidth >= 768) {
-                    setActiveReelId(reel.id);
-                  }
+                  if (isDesktop) setActiveReelId(reel.id);
                 }}
                 onMouseLeave={() => {
-                  if (typeof window !== "undefined" && window.innerWidth >= 768) {
+                  if (isDesktop) {
                     setActiveReelId((prev) => (prev === reel.id ? null : prev));
                   }
                 }}
@@ -87,7 +128,6 @@ export function CommunitySection() {
 
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#090D10]/95 via-[#090D10]/55 to-transparent" />
 
-                  {/* Top controls: single-active play/tap button + optional mute toggle */}
                   <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
                     {isPlaying && (
                       <button
@@ -125,7 +165,6 @@ export function CommunitySection() {
                     </button>
                   </div>
 
-                  {/* Caption & direct Instagram Reel link */}
                   <div className="absolute inset-x-0 bottom-0 z-10 p-4">
                     <span className="font-mono text-[10px] tracking-[0.18em] text-[#48CDD2] uppercase">
                       {reel.category}

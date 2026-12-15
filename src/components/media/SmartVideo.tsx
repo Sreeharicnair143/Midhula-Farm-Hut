@@ -33,6 +33,7 @@ export function SmartVideo({
 }: SmartVideoProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const isVisibleRef = useRef(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -64,6 +65,7 @@ export function SmartVideo({
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
+          isVisibleRef.current = entry.isIntersecting;
           if (entry.isIntersecting) {
             void video.play().catch(() => {});
           } else {
@@ -71,7 +73,7 @@ export function SmartVideo({
           }
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.15 }
     );
 
     observer.observe(container);
@@ -129,19 +131,23 @@ export function SmartVideo({
       />
 
       {showVideoElement && media.videoSrc && (
-          <video
+        <video
           ref={videoRef}
           src={media.videoSrc}
           poster={media.posterSrc ?? media.imageSrc}
-          autoPlay
+          autoPlay={mode !== "ambient"}
           muted={muted}
           playsInline
           loop
           disablePictureInPicture
-          preload={mode === "hover" ? "none" : "auto"}
+          preload={mode === "hover" ? "none" : mode === "ambient" ? "metadata" : "auto"}
           onCanPlay={() => {
             setVideoReady(true);
-            if (shouldPlayControlled || shouldPlayHover || mode === "ambient") {
+            if (
+              (mode === "ambient" && isVisibleRef.current) ||
+              shouldPlayControlled ||
+              shouldPlayHover
+            ) {
               void videoRef.current?.play().catch(() => {});
             }
           }}
