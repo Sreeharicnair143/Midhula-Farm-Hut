@@ -58,6 +58,10 @@ export function CollectionSection() {
             },
           });
         });
+
+        // Recalculate trigger offsets after pinned Journey stage mounts above
+        const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 250);
+        return () => window.clearTimeout(refreshId);
       });
 
       return () => mm.revert();

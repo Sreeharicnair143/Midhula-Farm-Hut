@@ -12,9 +12,9 @@ interface SmartVideoProps {
   mediaClassName?: string;
   priority?: boolean;
   /**
-   * "ambient": auto-plays muted when visible in viewport (pauses when offscreen or reduced-motion).
-   * "hover": shows crisp .webp poster; loads & plays compressed clip only on desktop hover.
-   * "controlled": plays only when `isActive` is true (used for single-active vertical Reels).
+   * "ambient": mounts near viewport, auto-plays muted when visible, pauses offscreen.
+   * "hover": plays compressed clip on desktop hover.
+   * "controlled": plays only when `isActive` is true (single-active Reels).
    */
   mode?: "ambient" | "hover" | "controlled";
   isActive?: boolean;
@@ -34,77 +34,110 @@ export function SmartVideo({
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const isVisibleRef = useRef(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [isNearViewport, setIsNearViewport] = useState(priority);
   const [isHovered, setIsHovered] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
-  const [videoReady, setVideoReady] = useState(false);
 
   useEffect(() => {
-    const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const mqDesktop = window.matchMedia("(min-width: 768px)");
-    setReducedMotion(mqMotion.matches);
     setIsDesktop(mqDesktop.matches);
-
-    const onMotion = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     const onDesktop = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    mqMotion.addEventListener("change", onMotion);
     mqDesktop.addEventListener("change", onDesktop);
-    return () => {
-      mqMotion.removeEventListener("change", onMotion);
-      mqDesktop.removeEventListener("change", onDesktop);
-    };
+    return () => mqDesktop.removeEventListener("change", onDesktop);
   }, []);
 
-  // Ambient IntersectionObserver auto-play / pause
+  // Near-viewport pre-mount so offscreen ambient videos don't waste mobile memory
   useEffect(() => {
-    if (mode !== "ambient" || reducedMotion || !media.videoSrc) return;
+    if (mode !== "ambient" || !media.videoSrc || isNearViewport) return;
+    const container = containerRef.current;
+    if (!container) return;
+
+    const nearObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setIsNearViewport(true);
+          nearObserver.disconnect();
+        }
+      },
+      { rootMargin: "320px 0px" }
+    );
+
+    nearObserver.observe(container);
+    return () => nearObserver.disconnect();
+  }, [mode, media.videoSrc, isNearViewport]);
+
+  // Ambient IntersectionObserver play / pause + mobile touch/scroll unlock fallback
+  useEffect(() => {
+    if (mode !== "ambient" || !media.videoSrc || !isNearViewport) return;
     const container = containerRef.current;
     const video = videoRef.current;
     if (!container || !video) return;
+
+    // Ensure WebKit/Android attributes are explicitly set on DOM element
+    video.muted = muted;
+    video.defaultMuted = muted;
+    video.playsInline = true;
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+
+    const tryPlay = () => {
+      if (isVisibleRef.current && video.paused) {
+        void video.play().catch(() => {});
+      }
+    };
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           isVisibleRef.current = entry.isIntersecting;
           if (entry.isIntersecting) {
-            void video.play().catch(() => {});
+            tryPlay();
           } else {
             video.pause();
           }
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.08 }
     );
 
     observer.observe(container);
-    return () => observer.disconnect();
-  }, [mode, reducedMotion, media.videoSrc]);
+
+    // Unlock playback on first user touch/scroll if mobile WebView blocked initial autoplay
+    window.addEventListener("touchstart", tryPlay, { passive: true });
+    window.addEventListener("scroll", tryPlay, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("touchstart", tryPlay);
+      window.removeEventListener("scroll", tryPlay);
+    };
+  }, [mode, media.videoSrc, isNearViewport, muted]);
 
   // Hover or controlled playback
-  const shouldPlayControlled =
-    mode === "controlled" && isActive && !reducedMotion;
-  const shouldPlayHover =
-    mode === "hover" && isHovered && isDesktop && !reducedMotion;
+  const shouldPlayControlled = mode === "controlled" && isActive;
+  const shouldPlayHover = mode === "hover" && isHovered && isDesktop;
 
   useEffect(() => {
     if (mode === "ambient" || !media.videoSrc) return;
     const video = videoRef.current;
     if (!video) return;
 
+    video.muted = muted;
+    video.defaultMuted = muted;
+    video.playsInline = true;
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+
     if (shouldPlayControlled || shouldPlayHover) {
       void video.play().catch(() => {});
     } else {
       video.pause();
-      if (mode === "controlled" && !isActive) {
-        setVideoReady(false);
-      }
     }
-  }, [mode, shouldPlayControlled, shouldPlayHover, isActive, media.videoSrc]);
+  }, [mode, shouldPlayControlled, shouldPlayHover, isActive, media.videoSrc, muted]);
 
   const showVideoElement =
     Boolean(media.videoSrc) &&
-    !reducedMotion &&
-    (mode === "ambient" ||
+    ((mode === "ambient" && isNearViewport) ||
       (mode === "hover" && isDesktop) ||
       (mode === "controlled" && isActive));
 
@@ -113,9 +146,15 @@ export function SmartVideo({
       ref={containerRef}
       onMouseEnter={() => mode === "hover" && setIsHovered(true)}
       onMouseLeave={() => mode === "hover" && setIsHovered(false)}
+      onClick={() => {
+        const video = videoRef.current;
+        if (mode === "ambient" && video && video.paused) {
+          void video.play().catch(() => {});
+        }
+      }}
       className={cn("relative overflow-hidden bg-[#141B20]", className)}
     >
-      {/* Always render crisp .webp poster so there is zero black box before playback */}
+      {/* Crisp .webp base layer */}
       <Image
         src={media.imageSrc}
         alt={media.alt}
@@ -130,37 +169,37 @@ export function SmartVideo({
         )}
       />
 
+      {/* Video renders at opacity-100 with native poster so mobile WebViews never stall at opacity-0 */}
       {showVideoElement && media.videoSrc && (
         <video
           ref={videoRef}
           src={media.videoSrc}
           poster={media.posterSrc ?? media.imageSrc}
-          autoPlay={mode !== "ambient"}
+          autoPlay
           muted={muted}
           playsInline
           loop
           disablePictureInPicture
-          preload={mode === "hover" ? "none" : mode === "ambient" ? "metadata" : "auto"}
-          onCanPlay={() => {
-            setVideoReady(true);
+          preload={mode === "hover" ? "none" : "auto"}
+          onLoadedData={() => {
+            const video = videoRef.current;
+            if (!video) return;
             if (
               (mode === "ambient" && isVisibleRef.current) ||
               shouldPlayControlled ||
               shouldPlayHover
             ) {
-              void videoRef.current?.play().catch(() => {});
+              void video.play().catch(() => {});
             }
           }}
           style={{ objectPosition: media.objectPosition ?? "50% 50%" }}
           className={cn(
-            "absolute inset-0 h-full w-full object-cover transition-opacity duration-500",
-            mode === "ambient"
-              ? videoReady
+            "absolute inset-0 h-full w-full object-cover transition-opacity duration-300",
+            mode === "hover"
+              ? shouldPlayHover
                 ? "opacity-100"
                 : "opacity-0"
-              : (shouldPlayControlled || shouldPlayHover) && videoReady
-              ? "opacity-100"
-              : "opacity-0",
+              : "opacity-100",
             mediaClassName
           )}
         />

@@ -36,7 +36,7 @@ export function HeroSection() {
     <section
       id="hero"
       ref={containerRef}
-      className="relative z-10 flex min-h-[100svh] flex-col justify-between overflow-hidden pt-24 pb-8 sm:pt-28 sm:pb-12"
+      className="relative z-10 flex min-h-[100svh] flex-col justify-between overflow-hidden pt-20 pb-6 sm:pt-28 sm:pb-12"
     >
       {/* Real Midhula Farm Hut aquatic loop blended cleanly behind WebGL & typography */}
       <div
@@ -69,8 +69,8 @@ export function HeroSection() {
       </div>
 
       {/* Main Editorial Display Content */}
-      <div className="mx-auto my-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 lg:px-12">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
+      <div className="mx-auto my-auto w-full max-w-[1440px] px-5 py-4 sm:px-8 sm:py-10 lg:px-12">
+        <div className="grid items-center gap-6 sm:gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <h1
               data-hero-stagger
@@ -122,14 +122,15 @@ export function HeroSection() {
           {/* Framed dark-water live fish window (visible on mobile and desktop) */}
           <div
             data-hero-stagger
-            className="flex justify-center pt-2 lg:col-span-4 lg:justify-end lg:pt-0"
+            className="flex justify-center pt-1 lg:col-span-4 lg:justify-end lg:pt-0"
           >
-            <div className="surface-glass w-full max-w-[260px] overflow-hidden rounded-2xl p-2.5 shadow-2xl sm:max-w-[300px]">
+            <div className="surface-glass w-full max-w-[230px] overflow-hidden rounded-2xl p-2 shadow-2xl sm:max-w-[300px] sm:p-2.5">
               <SmartVideo
                 media={HERO_MEDIA.diveLoop}
                 mode="ambient"
-                sizes="(max-width: 1024px) 260px, 300px"
-                className="aspect-[9/11] rounded-xl lg:aspect-[9/12]"
+                priority
+                sizes="(max-width: 1024px) 230px, 300px"
+                className="aspect-[9/10] rounded-xl lg:aspect-[9/12]"
               />
               <div className="flex items-center justify-between px-2 pt-3 pb-1 font-mono text-[10px] tracking-[0.16em] text-[#9AA8A5] uppercase">
                 <span>Midhula Farm Hut</span>
