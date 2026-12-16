@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -24,15 +24,6 @@ const ACCENT_TEXT: Record<string, string> = {
 
 export function CollectionSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    const mqDesktop = window.matchMedia("(min-width: 768px)");
-    setIsDesktop(mqDesktop.matches);
-    const onDesktop = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    mqDesktop.addEventListener("change", onDesktop);
-    return () => mqDesktop.removeEventListener("change", onDesktop);
-  }, []);
 
   useGSAP(
     () => {
@@ -59,7 +50,6 @@ export function CollectionSection() {
           });
         });
 
-        // Recalculate trigger offsets after pinned Journey stage mounts above
         const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 250);
         return () => window.clearTimeout(refreshId);
       });
@@ -87,49 +77,48 @@ export function CollectionSection() {
           </div>
           <div className="lg:col-span-5">
             <p className="text-sm leading-relaxed text-[#9AA8A5] sm:text-base">
-              Real specimens documented across Midhula Farm Hut reels. Hover on
-              desktop or scroll on mobile to watch live aquatic movement, and
-              enquire directly on WhatsApp for current availability.
+              Real specimens documented across Midhula Farm Hut reels—playing
+              live as you scroll across desktop and mobile. Enquire directly on
+              WhatsApp for current availability.
             </p>
           </div>
         </div>
 
-        {/* Asymmetrical Editorial Gallery */}
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
+        {/* Asymmetrical Editorial Gallery with md:items-start so cards never stretch into empty voids */}
+        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-12 md:items-start md:gap-8">
           {COLLECTION_CATEGORIES.map((category, idx) => {
             const spanClasses =
               idx === 0
                 ? "md:col-span-7"
                 : idx === 1
-                ? "md:col-span-5 md:mt-12"
+                ? "md:col-span-5 md:mt-10"
                 : idx === 2
-                ? "md:col-span-8"
+                ? "md:col-span-7"
                 : idx === 3
-                ? "md:col-span-4 md:-mt-6"
+                ? "md:col-span-5 md:mt-8"
                 : idx === 4
                 ? "md:col-span-6"
                 : "md:col-span-6 md:mt-8";
 
             const aspectClasses =
               category.layoutSpan === "tall"
-                ? "aspect-[4/4.6] sm:aspect-[5/5.5]"
+                ? "aspect-[4/4.4] sm:aspect-[5/5.2]"
                 : category.layoutSpan === "wide"
                 ? "aspect-[16/10]"
-                : "aspect-[4/3.3]";
+                : "aspect-[4/3.2]";
 
             return (
               <article
                 key={category.id}
                 data-collection-panel
-                className={`group surface-panel relative flex flex-col justify-between overflow-hidden rounded-2xl transition-colors duration-500 ${
+                className={`group surface-panel relative flex flex-col overflow-hidden rounded-2xl transition-colors duration-500 ${
                   ACCENT_RING[category.accent]
                 } ${spanClasses}`}
               >
                 <div className="relative overflow-hidden">
-                  {/* Desktop plays on hover; Mobile auto-plays smoothly whenever card is in viewport */}
                   <SmartVideo
                     media={category.media}
-                    mode={isDesktop ? "hover" : "ambient"}
+                    mode="ambient"
                     sizes="(max-width: 768px) 100vw, 58vw"
                     className={aspectClasses}
                     mediaClassName="group-hover:scale-[1.04]"
@@ -137,13 +126,13 @@ export function CollectionSection() {
 
                   <div
                     aria-hidden="true"
-                    className="caustic-sheen pointer-events-none absolute inset-0 opacity-45 transition-opacity duration-500 md:opacity-0 md:group-hover:opacity-75"
+                    className="caustic-sheen pointer-events-none absolute inset-0 opacity-35 transition-opacity duration-500 group-hover:opacity-75"
                   />
 
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#141B20] via-[#141B20]/45 to-transparent" />
                 </div>
 
-                <div className="relative flex flex-1 flex-col justify-between gap-5 p-6 sm:p-8">
+                <div className="relative flex flex-col justify-between gap-5 p-6 sm:p-8">
                   <div>
                     <span
                       className={`font-mono text-[11px] tracking-[0.2em] uppercase ${

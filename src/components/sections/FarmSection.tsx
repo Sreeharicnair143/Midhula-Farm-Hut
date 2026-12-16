@@ -84,7 +84,7 @@ export function FarmSection() {
         </div>
 
         {/* Staggered Farm Video Loops */}
-        <div className="mt-14 grid grid-cols-1 gap-8 md:grid-cols-12">
+        <div className="mt-14 grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
           {FARM_STORY_BLOCKS.map((block, idx) => (
             <article
               key={block.id}

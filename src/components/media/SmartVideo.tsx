@@ -12,7 +12,7 @@ interface SmartVideoProps {
   mediaClassName?: string;
   priority?: boolean;
   /**
-   * "ambient": mounts near viewport, auto-plays muted when visible, pauses offscreen.
+   * "ambient": auto-plays muted when visible in viewport, pauses when offscreen.
    * "hover": plays compressed clip on desktop hover.
    * "controlled": plays only when `isActive` is true (single-active Reels).
    */
@@ -34,7 +34,6 @@ export function SmartVideo({
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const isVisibleRef = useRef(false);
-  const [isNearViewport, setIsNearViewport] = useState(priority);
   const [isHovered, setIsHovered] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
 
@@ -46,34 +45,13 @@ export function SmartVideo({
     return () => mqDesktop.removeEventListener("change", onDesktop);
   }, []);
 
-  // Near-viewport pre-mount so offscreen ambient videos don't waste mobile memory
-  useEffect(() => {
-    if (mode !== "ambient" || !media.videoSrc || isNearViewport) return;
-    const container = containerRef.current;
-    if (!container) return;
-
-    const nearObserver = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setIsNearViewport(true);
-          nearObserver.disconnect();
-        }
-      },
-      { rootMargin: "320px 0px" }
-    );
-
-    nearObserver.observe(container);
-    return () => nearObserver.disconnect();
-  }, [mode, media.videoSrc, isNearViewport]);
-
   // Ambient IntersectionObserver play / pause + mobile touch/scroll unlock fallback
   useEffect(() => {
-    if (mode !== "ambient" || !media.videoSrc || !isNearViewport) return;
+    if (mode !== "ambient" || !media.videoSrc) return;
     const container = containerRef.current;
     const video = videoRef.current;
     if (!container || !video) return;
 
-    // Ensure WebKit/Android attributes are explicitly set on DOM element
     video.muted = muted;
     video.defaultMuted = muted;
     video.playsInline = true;
@@ -97,12 +75,11 @@ export function SmartVideo({
           }
         }
       },
-      { threshold: 0.08 }
+      { threshold: 0.05, rootMargin: "120px 0px" }
     );
 
     observer.observe(container);
 
-    // Unlock playback on first user touch/scroll if mobile WebView blocked initial autoplay
     window.addEventListener("touchstart", tryPlay, { passive: true });
     window.addEventListener("scroll", tryPlay, { passive: true });
 
@@ -111,7 +88,7 @@ export function SmartVideo({
       window.removeEventListener("touchstart", tryPlay);
       window.removeEventListener("scroll", tryPlay);
     };
-  }, [mode, media.videoSrc, isNearViewport, muted]);
+  }, [mode, media.videoSrc, muted]);
 
   // Hover or controlled playback
   const shouldPlayControlled = mode === "controlled" && isActive;
@@ -137,7 +114,7 @@ export function SmartVideo({
 
   const showVideoElement =
     Boolean(media.videoSrc) &&
-    ((mode === "ambient" && isNearViewport) ||
+    (mode === "ambient" ||
       (mode === "hover" && isDesktop) ||
       (mode === "controlled" && isActive));
 

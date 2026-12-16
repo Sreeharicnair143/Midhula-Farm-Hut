@@ -68,7 +68,7 @@ export function JourneySection() {
         const trigger = ScrollTrigger.create({
           trigger: sectionEl,
           start: "top top",
-          end: "+=190%",
+          end: "+=140%",
           pin: stageEl,
           scrub: 0.7,
           anticipatePin: 1,
