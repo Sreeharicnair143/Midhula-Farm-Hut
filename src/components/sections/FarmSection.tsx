@@ -18,25 +18,6 @@ export function FarmSection() {
     () => {
       const mm = gsap.matchMedia();
 
-      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-        const blocks = gsap.utils.toArray<HTMLElement>(
-          "[data-farm-story]",
-          sectionRef.current
-        );
-        blocks.forEach((block, idx) => {
-          gsap.to(block, {
-            y: idx % 2 === 0 ? -20 : 18,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1,
-            },
-          });
-        });
-      });
-
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from("[data-dispatch-stage]", {
           y: 28,
@@ -83,23 +64,21 @@ export function FarmSection() {
           </div>
         </div>
 
-        {/* Staggered Farm Video Loops */}
-        <div className="mt-14 grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
-          {FARM_STORY_BLOCKS.map((block, idx) => (
+        {/* Aligned Farm Video Loops */}
+        <div className="mt-14 grid grid-cols-1 gap-8 md:grid-cols-2">
+          {FARM_STORY_BLOCKS.map((block) => (
             <article
               key={block.id}
               data-farm-story
-              className={`surface-panel overflow-hidden rounded-2xl ${
-                idx === 0 ? "md:col-span-7" : "md:col-span-5 md:mt-14"
-              }`}
+              className="surface-panel flex h-full flex-col overflow-hidden rounded-2xl"
             >
               <SmartVideo
                 media={block.media}
                 mode="ambient"
-                sizes="(max-width: 768px) 100vw, 55vw"
-                className={idx === 0 ? "aspect-[16/11]" : "aspect-[4/4.4]"}
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="aspect-[16/11]"
               />
-              <div className="p-6 sm:p-8">
+              <div className="flex-1 p-6 sm:p-8">
                 <span className="font-mono text-[11px] tracking-[0.2em] text-[#48CDD2] uppercase">
                   {block.tag}
                 </span>
