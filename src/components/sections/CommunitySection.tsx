@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Instagram, Pause, Play, Users, Volume2, VolumeX } from "lucide-react";
+import { ArrowUpRight, Instagram, Pause, Play, Users } from "lucide-react";
 import { REELS_SHOWCASE } from "@/data/content";
 import { SITE_CONFIG } from "@/config/site";
 import { SmartVideo } from "@/components/media/SmartVideo";
@@ -9,7 +9,6 @@ import { SmartVideo } from "@/components/media/SmartVideo";
 export function CommunitySection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeReelId, setActiveReelId] = useState<string | null>(null);
-  const [muted, setMuted] = useState(true);
   const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
@@ -120,7 +119,6 @@ export function CommunitySection() {
                     media={reel.media}
                     mode="controlled"
                     isActive={isPlaying}
-                    muted={muted}
                     sizes="(max-width: 768px) 50vw, 25vw"
                     className="h-full w-full"
                     mediaClassName="group-hover:scale-[1.03]"
@@ -128,25 +126,7 @@ export function CommunitySection() {
 
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#090D10]/95 via-[#090D10]/55 to-transparent" />
 
-                  <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
-                    {isPlaying && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setMuted((m) => !m);
-                        }}
-                        aria-label={muted ? "Unmute reel" : "Mute reel"}
-                        className="flex h-11 w-11 items-center justify-center rounded-full border border-[#F3F5F3]/20 bg-[#090D10]/75 text-[#F3F5F3] backdrop-blur-md transition hover:border-[#48CDD2]"
-                      >
-                        {muted ? (
-                          <VolumeX className="h-4 w-4" />
-                        ) : (
-                          <Volume2 className="h-4 w-4" />
-                        )}
-                      </button>
-                    )}
-
+                  <div className="absolute top-3 right-3 z-20 flex items-center">
                     <button
                       type="button"
                       onClick={() => handleToggleReel(reel.id)}
