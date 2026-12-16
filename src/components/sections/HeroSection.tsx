@@ -59,10 +59,10 @@ export function HeroSection() {
       <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div
           data-hero-stagger
-          className="inline-flex items-center gap-2.5 rounded-full border border-[#F3F5F3]/14 bg-[#090D10]/65 px-3.5 py-1.5 backdrop-blur-md"
+          className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#F3F5F3]/14 bg-[#090D10]/65 px-2.5 py-1 backdrop-blur-md sm:gap-2.5 sm:px-3.5 sm:py-1.5"
         >
-          <Sparkles className="h-3.5 w-3.5 text-[#A9D84E]" />
-          <span className="font-mono text-[11px] tracking-[0.2em] text-[#F3F5F3]/88 uppercase">
+          <Sparkles className="h-3 w-3 shrink-0 text-[#A9D84E] sm:h-3.5 sm:w-3.5" />
+          <span className="truncate font-mono text-[8.5px] tracking-[0.04em] text-[#F3F5F3]/88 uppercase min-[390px]:text-[9.5px] min-[390px]:tracking-[0.08em] sm:text-[11px] sm:tracking-[0.2em]">
             {SITE_CONFIG.location} · Ornamental Fish Farm
           </span>
         </div>
